@@ -8,7 +8,7 @@
 
 Este capítulo documenta la ingeniería, especificación técnica, diseño detallado y materialización del ecosistema digital desarrollado para el área de compras de ArcelorMittal México. La solución unificó el procesamiento de transacciones operativas, la gobernanza de datos y la analítica estratégica mediante la articulación coordinada de aplicaciones en Power Apps, flujos automatizados en Power Automate (nube y escritorio), modelos analíticos tabulares en Power BI y tres agentes conversacionales especializados implementados bajo Microsoft 365 Copilot (\textbf{HERMENEGILDO}, \textbf{SERENA} y \textbf{RM}).
 
-Es fundamental precisar la delimitación operativa del alcance: mientras que ArcelorMittal gestiona más de 100,000 materiales a nivel global en sus operaciones industriales, las iniciativas de RM (Raw Materials) documentadas en esta tesina están situadas estrictamente en el área de materiales específicamente para materias primas. Este catálogo acota un universo de 943 materias primas registradas (donde cada fila representa una materia prima con su correspondiente especificación de grado, granulometría o presentación, tales como ferroaleaciones e insumos metalúrgicos clave), garantizando un enfoque exhaustivo y de alto impacto en el aprovisionamiento de la acería.
+Es fundamental precisar la delimitación operativa del alcance: mientras que ArcelorMittal gestiona más de 100\,000 materiales a nivel global en sus operaciones industriales, las iniciativas de RM (Raw Materials) documentadas en esta tesina están situadas en el área de materiales y se limitan a las materias primas. Este catálogo acota un universo de 943 materias primas registradas (donde cada fila representa una materia prima con su correspondiente especificación de grado, granulometría o presentación, tales como ferroaleaciones e insumos metalúrgicos clave), lo que permite un enfoque acotado y de alto impacto en el aprovisionamiento de la acería.
 
 \subsection{Arquitectura técnica del sistema}
 
@@ -32,10 +32,10 @@ La arquitectura del sistema adoptó un patrón en tres capas lógicas desacoplad
 El desarrollo se fundamentó en el ecosistema corporativo de Microsoft 365 asignado a ArcelorMittal México:
 \begin{itemize}
     \item \textbf{Power Apps (versión 3.2408):} Plataforma de desarrollo de aplicaciones low-code basada en el lenguaje declarativo Power Fx. Se utilizó para construir interfaces de captura responsivas con validaciones en cliente para el registro de recepciones de materias primas (\emph{Arrivals}) y el mantenimiento de políticas de inventario.
-    \item \textbf{Power Automate (Cloud y Desktop):} Para la orquestación desatendida y atendida. Los flujos de nube consumieron conectores estándar hacia SharePoint, Outlook y OneDrive. Para la integración híbrida (flujos de nube, flujos de escritorio para extraer datos de IMaS).
+    \item \textbf{Power Automate (Cloud y Desktop):} Para la orquestación desatendida y atendida. Los flujos de nube consumieron conectores estándar hacia SharePoint, Outlook y OneDrive \cite{microsoft2025powerAutomateGuia}. Para la integración híbrida se combinaron flujos de nube con flujos de escritorio para extraer datos de IMaS \cite{microsoft2025cloudDesktopFlow}.
     \item \textbf{Office Scripts (TypeScript 4.x):} Motor de scripting en la nube ejecutado sobre Excel Online para procesar cálculos matriciales pesados, limpieza de tablas de indicadores y cruces relacionales que superaban el tiempo límite de ejecución de las acciones visuales de Power Automate.
     \item \textbf{Power BI Desktop y Power BI Service:} Motor analítico tabular (VertiPaq) para el modelado relacional en estrella, diseño de medidas DAX avanzadas para proyecciones de agotamiento, rotación de stock y visualización interactiva basada en marcadores para las 943 materias primas.
-    \item \textbf{Microsoft 365 Copilot y agentes especializados:} Configuración de asistentes basados en modelos de lenguaje con delimitación estricta de contexto sobre archivos maestros y bibliotecas de SharePoint:
+    \item \textbf{Microsoft 365 Copilot y agentes especializados:} Configuración de asistentes basados en modelos de lenguaje con delimitación explícita del contexto sobre archivos maestros y bibliotecas de SharePoint:
     \begin{itemize}
         \item Hermenegildo (agente MRP): especializado en el análisis de planeación de requerimientos de materiales. Para su operación, el agente se alimentó de tres transacciones principales descargadas de SAP:
         \begin{enumerate}
@@ -46,9 +46,9 @@ El desarrollo se fundamentó en el ecosistema corporativo de Microsoft 365 asign
         A partir de estas tres fuentes primarias (ME3M, MC.A y ME2N), el agente aplicó las reglas de negocio para calcular la expeditación real sugerida de compra (EXP REAL). Se identificaron además transacciones complementarias como MMBE (resumen de stock), MB51 (documentos de material), MM03 (maestro de materiales), MK03 (maestro de proveedores), ME5A (solicitudes de pedido) y ZMM088 (reporte de compras), las cuales sirven como consultas adicionales del proceso global.
         \item Serena (agente de almacenes y seguridad): diseñado para la planeación anual de simulacros en almacenes y la atención de consultas sobre seguridad operativa. Su funcionamiento se articuló con una arquitectura de tres flujos en Power Automate:
         \begin{enumerate}
-            \item Flujo inicial: detecta y almacena el archivo de planeación anual generado por Serena en una biblioteca estructurada de SharePoint.
+            \item Flujo inicial: detecta, en la carpeta de OneDrive donde Copilot guarda los archivos que genera (\emph{Copilot Created}), el archivo de planeación anual generado por Serena y lo almacena en una biblioteca estructurada de SharePoint. El nombre del archivo sigue una convención indicada en las instrucciones del agente, que incluye variables de fecha.
             \item Segundo flujo (creación del programa): lee la matriz generada, desglosa los 48 simulacros anuales obligatorios y crea el calendario maestro.
-            \item Tercer flujo (seguimiento quincenal de notificaciones): evalúa las fechas cada 15 días y envía automáticamente la convocatoria de reunión por Teams y correo electrónico con adjuntos al responsable de cada almacén, emitiendo un reporte final consolidado al completarse los 48 eventos.
+            \item Tercer flujo (seguimiento quincenal de notificaciones): se ejecuta cada 15 días y envía automáticamente la convocatoria de reunión por Teams y correo electrónico con adjuntos al responsable de cada almacén, emitiendo un reporte final consolidado al completarse los 48 eventos.
         \end{enumerate}
         \item RM (agente de materias primas): asistente complementario para los proyectos RM-Inventory y RM-Indicadores en el área de materiales. Estuvo conectado a la lista base de SharePoint donde escriben las aplicaciones de Power Apps y lee Power BI, alimentándose adicionalmente de las transacciones SAP ZMM095 (reporte transaccional de compras y materiales procesado con un flujo de extracción dedicado) y ME53N (visualización de solicitudes de pedido), permitiendo generar reportes ejecutivos, presentaciones y consultas de stock en tiempo real.
     \end{itemize}
@@ -59,7 +59,7 @@ El desarrollo se fundamentó en el ecosistema corporativo de Microsoft 365 asign
 
 La construcción del sistema siguió estándares de ingeniería para desarrollo de bajo código:
 \begin{itemize}
-    \item \textbf{Validación temprana en cliente (Power Fx):} En Power Apps se implementó validación estricta de esquemas antes de la persistencia mediante funciones declarativas. Por ejemplo, para garantizar que una recepción no contenga cantidades negativas o campos en blanco:
+    \item \textbf{Validación temprana en cliente (Power Fx):} En Power Apps se implementó validación de esquemas antes de la persistencia mediante funciones declarativas. Por ejemplo, el siguiente fragmento ilustrativo (limitado a la validación de la cantidad) evita que una recepción contenga cantidades negativas o nulas:
 \begin{lstlisting}[frame=single, backgroundcolor=\color{black!3}, rulecolor=\color{black!30}, basicstyle=\footnotesize\ttfamily, breaklines=true]
 If(IsBlank(txtCantidad.Text) || Value(txtCantidad.Text) <= 0,
    Notify("La cantidad recibida debe ser mayor a cero", NotificationType.Error),
@@ -70,7 +70,7 @@ If(IsBlank(txtCantidad.Text) || Value(txtCantidad.Text) <= 0,
            Proveedor: txtProveedor.Text })
 )
 \end{lstlisting}
-    \item \textbf{Manipulación tabular en TypeScript (Office Scripts):} Para normalizar y depurar los reportes descargados de transacciones de compras sin riesgo de corrupción por macros, se emplearon scripts tipificados:
+    \item \textbf{Manipulación tabular en TypeScript (Office Scripts):} Para normalizar y depurar los reportes descargados de transacciones de compras sin riesgo de corrupción por macros, se emplearon scripts tipificados \cite{microsoft2025scriptingFundamentals}:
 \begin{lstlisting}[frame=single, backgroundcolor=\color{black!3}, rulecolor=\color{black!30}, basicstyle=\footnotesize\ttfamily, breaklines=true]
 function main(workbook: ExcelScript.Workbook) {
   let sheet = workbook.getActiveWorksheet();
@@ -110,16 +110,16 @@ DIVIDE(StockActual, ConsumoDiarioPromedio, BLANK())
 Se ejecutó un plan de pruebas en tres niveles:
 \begin{enumerate}
     \item \textbf{Pruebas unitarias de flujos y scripts:} Verificación de extracción de adjuntos sobre 150 correos de prueba, alcanzando un 99.3\,\% de éxito en clasificación. Las excepciones correspondieron a correos que excedían el límite de tamaño o adjuntos con extensiones no reconocidas, los cuales fueron derivados a una cola de revisión de errores.
-    \item \textbf{Pruebas de integración de datos:} Validación de concordancia en la conciliación SAP--IMaS. Sobre un universo de 284 expedientes evaluados para las auditorías periódicas del IMSS y cumplimiento REPSE, el flujo identificó un 98.6\,\% de expedientes completos (280 de 284). Adicionalmente, en una muestra testigo de 25 expedientes auditados manualmente, se alcanzó un 100\,\% de consistencia (25 de 25). Esto redujo el tiempo de revisión manual de 4.5 horas a 50 minutos por lote semanal.
+    \item \textbf{Pruebas de integración de datos:} Validación de concordancia en la conciliación SAP--IMaS. Sobre un universo de 284 expedientes de proveedores evaluados para las auditorías periódicas del IMSS y el cumplimiento de REPSE, el flujo identificó correctamente 280 de 284 expedientes (98.6\,\%). Adicionalmente, en una muestra testigo de 25 expedientes auditados manualmente, se alcanzó un 100\,\% de consistencia (25 de 25). Esto redujo el tiempo de revisión manual de 4.5 horas a 50 minutos por lote semanal.
     \item \textbf{Pruebas de desempeño y latencia operativa (Resultados medidos):} 
     \begin{itemize}
-        \item \emph{Monitoreo de 943 materias primas en RM-Inventory:} El flujo operativo traslada el archivo Excel descargado de SAP desde una carpeta intermedia hacia listas de SharePoint, permitiendo que Power BI refresque el modelo dimensional y las medidas DAX en menos de 4 minutos diarios. El monitoreo global pasó de 3.0 horas a menos de 30 minutos al día con latencia de filtrado menor a 5 segundos. Cualitativamente, los datos presentaron congruencia con SAP en la muestra evaluada; el modelo y tableros (MVP) están concluidos, quedando programada la revisión interna por parte del área para calibrar fórmulas específicas de proyección de mercado (la estimación de ventas quedó explícitamente fuera del alcance).
+        \item \emph{Monitoreo de 943 materias primas en RM-Inventory:} El flujo operativo traslada el archivo Excel descargado de SAP desde una carpeta intermedia hacia listas de SharePoint, permitiendo que Power BI refresque el modelo dimensional y las medidas DAX en menos de 4 minutos diarios. El monitoreo global pasó de 3.0 horas a menos de 30 minutos al día con latencia de filtrado menor a 5 segundos. Cualitativamente, los datos presentaron congruencia con SAP en la muestra evaluada; el modelo y tableros (MVP) están concluidos. La revisión interna por parte del área para calibrar fórmulas específicas de proyección de mercado está programada y se registra en el trabajo futuro; la estimación de ventas quedó explícitamente fuera del alcance.
         \item \emph{Análisis de planeación de compras con HERMENEGILDO:} A partir de las transacciones \texttt{ME3M}, \texttt{MC.A} y \texttt{ME2N}, el agente entregó el análisis completo con tabla de Excel formulada y gráfica analítica en un rango de 40 segundos a 5 minutos, frente a los 20 minutos requeridos por el cálculo manual previo.
-        \item \emph{Planeación y seguimiento de simulacros con SERENA y flujos:} La planeación anual de simulacros en almacenes se redujo de 1 hora manual a un lapso de 2 a 12 minutos con SERENA. La solución se articuló mediante una plantilla de Excel totalmente escalable: aunque habitualmente se programan 48 simulacros anuales, la estructura permite incorporar nuevos eventos de forma flexible. El flujo en Power Automate lee la matriz, genera el calendario maestro y agenda automáticamente las reuniones quincenales en Teams y avisos por Outlook en 2 minutos por evento (frente a 10 minutos manuales).
+        \item \emph{Planeación y seguimiento de simulacros con SERENA y flujos:} La planeación anual de simulacros en almacenes se redujo de 1 hora manual a un lapso de 2 a 5 minutos con SERENA. La solución se articuló mediante una plantilla de Excel totalmente escalable: aunque habitualmente se programan 48 simulacros anuales, la estructura permite incorporar nuevos eventos de forma flexible. El flujo en Power Automate lee la matriz, genera el calendario maestro y agenda automáticamente las reuniones quincenales en Teams y avisos por Outlook en 2 minutos por evento (frente a 10 minutos manuales).
         \item \emph{Ingesta de comprobantes por correo (REPSE / Auditoría del IMSS):} El flujo de nube que procesa los correos entrantes de contratistas con asunto normativo identifica al proveedor, crea su carpeta en SharePoint y descarga sus archivos adjuntos en menos de 3 minutos, suprimiendo la labor manual previa de 10 minutos por mensaje.
-        \item \emph{Creación de expedientes de contratistas:} El armado manual tomaba de 15 a 20 minutos por expediente. Con el flujo automatizado, el tiempo se redujo a entre 1.5 y 2 minutos para el primer expediente, y a 1 minuto exacto para cada expediente subsecuente en cola.
-        \item \emph{Evaluación experimental de los agentes de IA:} En el banco de pruebas de 30 consultas operativas (10 por cada agente: HERMENEGILDO, SERENA y RM) orientadas a generar reportes en Excel/PowerPoint, apoyo gráfico visual y síntesis ejecutiva sin saturación de texto, los agentes alcanzaron una tasa de aprobación del 86.7\,\% (26 de 30 consultas) al primer intento. En el 13.3\,\% restante (4 consultas), una segunda solicitud de refinamiento (\emph{re-prompting}) bastó para obtener el 100\,\% de los artefactos solicitados. La latencia conversacional promedio fue de 3.8 segundos (máximo 5.5 s), cumpliendo con el requisito de $<6$ s.
-        \item \emph{Validación en Power Apps:} Los compradores y supervisores reportardos sin errores en las 50 pruebas realizadas y así eliminar por completo los errores humanos de tipeo mediante campos tipificados y listas desplegables (0 errores observados en 50 capturas, IC 95\,\% sup. $\approx 6$\,\%).
+        \item \emph{Creación de expedientes de contratistas:} El armado manual tomaba de 15 a 20 minutos por expediente. Con el flujo automatizado, el tiempo se redujo a entre 1.5 y 2 minutos para el primer expediente, y a 1 minuto para cada expediente subsecuente en cola.
+        \item \emph{Evaluación experimental de los agentes de IA:} En el banco de pruebas de 30 consultas operativas (10 por cada agente: HERMENEGILDO, SERENA y RM) orientadas a generar reportes en Excel/PowerPoint, apoyo gráfico visual y síntesis ejecutiva sin saturación de texto, los agentes alcanzaron una tasa de aprobación del 86.7\,\% (26 de 30 consultas) al primer intento. En el 13.3\,\% restante (4 consultas), una segunda solicitud de refinamiento (\emph{re-prompting}) bastó para obtener el 100\,\% de los artefactos solicitados. En cuanto al tiempo de respuesta (REQNF02), se compara el tiempo que tarda cada agente en entregar el resultado solicitado contra el del proceso manual equivalente (por ejemplo, de 40 segundos a 5 minutos en HERMENEGILDO frente a 20 minutos del análisis manual).
+        \item \emph{Validación en Power Apps:} En 50 capturas de prueba realizadas por compradores y supervisores no se observaron errores de tipeo gracias a los campos tipificados y las listas desplegables (0\,\% observado; IC 95\,\% sup. $\approx 6$\,\%).
     \end{itemize}
 \end{enumerate}
 
@@ -137,7 +137,7 @@ Para visualizar el impacto cuantitativo derivado de la implementación del ecosi
     \draw (0, 0) -- (0, 6.6);
     
     % Marcas del eje X
-    \foreach \x/\val in {0/0, 2/30, 4/60, 6/90, 8/120, 10/180} {
+    \foreach \x/\val in {0/0, 1.667/30, 3.333/60, 5/90, 6.667/120, 8.333/150, 10/180} {
       \draw (\x, 0.05) -- (\x, -0.05) node[below, font=\tiny] {\val};
       \draw[dotted, black!20] (\x, 0) -- (\x, 6.4);
     }
@@ -160,8 +160,8 @@ Para visualizar el impacto cuantitativo derivado de la implementación del ecosi
     \node[anchor=east, font=\scriptsize] at (-0.1, 3.8) {Planeación Simulacros};
     \fill[bar_man] (0, 3.9) rectangle (3.33, 4.2);
     \node[right, font=\tiny] at (3.33, 4.05) {60 m};
-    \fill[bar_aut] (0, 3.5) rectangle (0.67, 3.8);
-    \node[right, font=\tiny] at (0.67, 3.65) {\textbf{12 m} (-80\%)};
+    \fill[bar_aut] (0, 3.5) rectangle (0.28, 3.8);
+    \node[right, font=\tiny] at (0.28, 3.65) {\textbf{5 m} (-92\%)};
     
     % Barra 4: Análisis MRP HERMENEGILDO (20 min -> 2.5 min)
     \node[anchor=east, font=\scriptsize] at (-0.1, 2.8) {Análisis MRP};
@@ -195,12 +195,12 @@ Para visualizar el impacto cuantitativo derivado de la implementación del ecosi
   \label{fig:grafica_tiempos}
 \end{figure}
 
-Como se aprecia en la Figura~\ref{fig:grafica_tiempos}, las reducciones temporales oscilaron entre el 70\,\% y el 92\,\% en las distintas actividades rutinarias (nota: la meta en la Tabla 8 era $\ge$ 75\,\%; el indicador de actualización de precios alcanzó el 70\,\%, mientras que los demás procesos superaron la meta). Complementariamente, la Figura~\ref{fig:grafica_calidad} compara el proceso manual con el
-automatizado. La eficacia mide la proporción de expedientes que quedan completos y correctos en la primera ejecución: en el proceso manual se estimó en 60 porque la revisión humana
+Como se aprecia en la Figura~\ref{fig:grafica_tiempos}, las reducciones temporales oscilaron entre el 70\,\% y el 92\,\% en las distintas actividades rutinarias (nota: la meta en la Tabla~\ref{tab:criterios_exito} era $\ge$ 75\,\%; el indicador de actualización de precios alcanzó el 70\,\%, mientras que los demás procesos superaron la meta). Complementariamente, la Figura~\ref{fig:grafica_calidad} compara el proceso manual con el
+automatizado. La efectividad de detección mide la proporción de expedientes identificados correctamente por el algoritmo: en el proceso manual se estimó en 60 porque la revisión humana
 depende de la atención y de la memoria del operador, mientras que el flujo automatizado alcanzó 98.6. La puntualidad mide la oportunidad con que se
 dispara la actividad: en el proceso manual se estimó en 40 porque la ejecución depende de que la persona se percate del correo, mientras
-que el flujo se activa al llegar el correo y se aproxima a 100. Ambas escalas son estimaciones del investigador basadas en la operación observada y no
-sustituyen la medición de tiempos, que se reporta por separado en la Tabla 8.
+que el flujo se activa al llegar el correo y se aproxima a 100. Ambas escalas (valores marcados como est. en la figura) son estimaciones del investigador basadas en la operación observada y no
+sustituyen la medición de tiempos, que se reporta por separado en la Tabla~\ref{tab:criterios_exito}.
 
 \begin{figure}[H]
   \centering
@@ -224,18 +224,18 @@ sustituyen la medición de tiempos, que se reporta por separado en la Tabla 8.
     \node[above, font=\tiny] at (1.6, 0.21) {5.2\%};
     \fill[bar_aut] (2.2, 0) rectangle (3.0, 0.0);
     \node[above, font=\tiny] at (2.6, 0.0) {\textbf{0.0\%}};
-    \node[below, font=\scriptsize, align=center] at (2.1, -0.2) {Tasa de error\\de captura};
+    \node[below, font=\scriptsize, align=center] at (2.1, -0.2) {Tasa de error\\de captura\\(menor es mejor)};
     
     % Categoría 2: Detección de expedientes SAP-IMaS completos (60% vs 98.6%)
     \fill[bar_man] (5.2, 0) rectangle (6.0, 2.6);
-    \node[above, font=\tiny] at (5.6, 2.6) {60.0\%};
+    \node[above, font=\tiny] at (5.6, 2.6) {60.0\% (est.)};
     \fill[bar_aut] (6.2, 0) rectangle (7.0, 3.94);
     \node[above, font=\tiny] at (6.6, 3.94) {\textbf{98.6\%}};
     \node[below, font=\scriptsize, align=center] at (6.1, -0.2) {Detección de\\expedientes};
     
     % Categoría 3: Disponibilidad y Refresco Puntual (40% vs 100%)
     \fill[bar_man] (9.2, 0) rectangle (10.0, 1.6);
-    \node[above, font=\tiny] at (9.6, 1.6) {40.0\%};
+    \node[above, font=\tiny] at (9.6, 1.6) {40.0\% (est.)};
     \fill[bar_aut] (10.2, 0) rectangle (11.0, 4.0);
     \node[above, font=\tiny] at (10.6, 4.0) {\textbf{100.0\%}};
     \node[below, font=\scriptsize, align=center] at (10.1, -0.2) {Puntualidad de\\datos ($<08$:00 h)};
@@ -247,17 +247,17 @@ sustituyen la medición de tiempos, que se reporta por separado en la Tabla 8.
     \node[right, font=\scriptsize] at (8.1, -1.18) {Ecosistema automatizado};
     
   \end{tikzpicture}
-  \caption{Métricas de calidad de datos, efectividad y disponibilidad operativa.}
+  \caption{Métricas de calidad de datos, efectividad y disponibilidad operativa (est. = valor estimado por el autor; los demás provienen de mediciones).}
   \label{fig:grafica_calidad}
 \end{figure}
 
-Las validaciones en cliente de Power Apps lograron abatir los errores tipográficos en recepciones e inventarios (0 errores en 50 capturas, IC 95\,\% sup. $\approx 6$\,\%), al tiempo que el algoritmo de normalización entre SAP e IMaS alcanzó una efectividad del 98.6\,\% en la identificación de expedientes completos (280 de 284 expedientes). Asimismo, la automatización programada en la nube garantizó el 100\,\% de puntualidad en la disponibilidad de datos analíticos antes de las 08:00 h durante el periodo evaluado.
+Las validaciones en cliente de Power Apps lograron abatir los errores tipográficos en recepciones e inventarios (0 errores en 50 capturas, IC 95\,\% sup. $\approx 6$\,\%), al tiempo que el algoritmo de normalización entre SAP e IMaS alcanzó una efectividad del 98.6\,\% en la identificación correcta de expedientes (280 de 284 expedientes de proveedores evaluados). Asimismo, la automatización programada en la nube permitió una puntualidad del 100\,\% en la disponibilidad de datos analíticos antes de las 08:00 h durante el periodo evaluado.
 
 \subsection{Resolución de problemas técnicos}
 
 Durante el desarrollo se superaron tres retos técnicos principales:
 \begin{itemize}
-    \item \textbf{Ausencia de licencias corporativas de Copilot Studio:} Como se documentó en las limitaciones, la falta temporal de licencias para Copilot Studio impedía habilitar flujos automáticos desencadenados directamente por la IA. Esto se resolvió mediante una arquitectura híbrida: se crearon agentes nativos en Microsoft 365 Copilot (HERMENEGILDO, SERENA, RM) entrenados con conocimiento documental y reglas de negocio, y se acoplaron flujos de Power Automate independientes que supervisan las carpetas donde los agentes depositan sus entregables, detonando las alertas y agendas en Outlook y Teams de forma desatendida.
+    \item \textbf{Ausencia de licencias corporativas de Copilot Studio:} Como se documentó en las limitaciones, la falta temporal de licencias para Copilot Studio impedía habilitar flujos automáticos desencadenados directamente por la IA \cite{microsoft2026agentFlows}. Esto se resolvió mediante una arquitectura híbrida: se crearon agentes nativos en Microsoft 365 Copilot (HERMENEGILDO, SERENA, RM) entrenados con conocimiento documental y reglas de negocio, y se acoplaron flujos de Power Automate independientes que supervisan la carpeta de OneDrive \emph{Copilot Created}, donde Copilot guarda los archivos que generan los agentes, y detonan, de forma desatendida, las alertas y agendas en Outlook y Teams. Para que cada flujo identifique el entregable correcto, las instrucciones de cada agente fijan una convención de nombre de archivo con variables de fecha (por lo general, una por día), de modo que un archivo nuevo no se confunda con uno anterior.
     \item \textbf{Discrepancias de formato entre SAP e IMaS:} La estructura de identificadores de contratistas difería entre los dos sistemas (SAP empleaba códigos internos numéricos mientras IMaS utilizaba RFC con homoclave). Se programó una tabla de mapeo relacional en SharePoint y un algoritmo de normalización en Power Automate que limpia caracteres especiales antes del cotejo matricial.
     \item \textbf{Bloqueo por concurrencia en hojas maestras de Excel:} Cuando varios procesos intentaban actualizar la hoja de Excel en OneDrive de forma simultánea, ocurrían errores de sesión bloqueada. La solución consistió en migrar la persistencia transaccional a listas nativas de SharePoint Online, reservando Excel únicamente para staging intermedio procesado por Office Scripts.
 \end{itemize}
@@ -308,18 +308,18 @@ La especificación detallada de los casos de uso principales se presenta en la T
   Caso de uso: & CU03: Analizar requerimientos de materiales (MRP) con HERMENEGILDO \\
   Actor principal: & Analista de Compras / MRP \\
   Precondición: & El analista descarga de SAP los reportes ME3M, MC.A y ME2N. \\
-  Flujo normal: & 1. El usuario proporciona a HERMENEGILDO en Copilot los extractos de SAP solicitando el análisis. \newline 2. El agente procesa vigencia contractual (ME3M), consumo y stock (MC.A) y expeditaciones previas (ME2N). \newline 3. Calcula la expeditación real sugerida (EXP REAL) y proyecciones de cobertura. \newline 4. Entrega un archivo Excel estructurado junto con una gráfica explicativa en entre 40 segundos y 5 minutos. \\
+  Flujo normal: & 1. El usuario proporciona a HERMENEGILDO en Copilot los extractos de SAP solicitando el análisis. \newline 2. El agente procesa vigencia contractual (ME3M), consumo y stock (MC.A) y expeditaciones previas (ME2N). \newline 3. Calcula la expeditación real sugerida (EXP REAL) y proyecciones de cobertura. \newline 4. Entrega un archivo Excel estructurado junto con una gráfica explicativa en un lapso de entre 40 segundos y 5 minutos. \\
   Flujos alternos: & 2a. Archivos incompletos: el agente solicita el dato faltante específico antes de emitir la proyección. \\
   Postcondición: & El analista dispone de la propuesta de compra validada para emitir la solicitud de pedido. \\
   \midrule
   Caso de uso: & CU04: Planificar simulacros anuales y seguimiento con SERENA y Power Automate \\
   Actor principal: & Encargada de Almacenes y Seguridad \\
   Precondición: & Disponibilidad del catálogo de almacenes y responsables en SharePoint. \\
-  Flujo normal: & 1. La encargada solicita a SERENA en Copilot generar el rol anual de simulacros para almacenes. \newline 2. SERENA analiza fechas, tipos de simulacro y responsables, generando la matriz anual en un rango de 2 a 12 minutos. \newline 3. El flujo inicial almacena el archivo en la ruta monitoreada de SharePoint. \newline 4. El segundo flujo crea el programa anual dinámico y activa el temporizador quincenal. \newline 5. El tercer flujo envía recordatorio y agenda la reunión en Teams en 2 minutos para cada evento. \newline 6. Al completarse los simulacros anuales programados, el flujo genera y envía el reporte consolidado. \\
+  Flujo normal: & 1. La encargada solicita a SERENA en Copilot generar el rol anual de simulacros para almacenes. \newline 2. SERENA analiza fechas, tipos de simulacro y responsables, generando la matriz anual en un rango de 2 a 5 minutos. \newline 3. El flujo inicial detecta el archivo en la carpeta de OneDrive \emph{Copilot Created} (nombre definido por convención con variables de fecha) y lo almacena en la ruta monitoreada de SharePoint. \newline 4. El segundo flujo crea el programa anual dinámico y activa el temporizador quincenal. \newline 5. El tercer flujo envía recordatorio y agenda la reunión en Teams en 2 minutos para cada evento. \newline 6. Al completarse los simulacros anuales programados, el flujo genera y envía el reporte consolidado. \\
   Flujos alternos: & 4a. Cambio de responsable de almacén o variación en el rol: el usuario actualiza la lista en SharePoint o el Excel y el flujo adapta automáticamente las notificaciones y agendas subsecuentes. \\
   Postcondición: & Todos los simulacros del año quedan agendados, notificados y documentados automáticamente. \\
   \midrule
-  Caso de uso: & CU05: Conciliar expedientes IMAS/REPSE para Auditoría del IMSS y cumplimiento normativo \\
+  Caso de uso: & CU05: Conciliar expedientes IMaS/REPSE para la auditoría del IMSS y el cumplimiento normativo \\
   Actor principal: & Supervisor de Compras / Auditor \\
   Precondición: & Se cuenta con el reporte de compras en SAP y la extracción de contratistas en IMaS. \\
   Flujo normal: & 1. El flujo de Power Automate Desktop extrae los expedientes y constancias del portal IMaS. \newline 2. El flujo de nube normaliza identificadores y realiza el cotejo matricial frente a SAP. \newline 3. Se genera un informe consolidado con semáforo de cumplimiento por proveedor. \newline 4. Se crea la carpeta estructurada del expediente en 1.5 a 2 minutos por contratista. \\
@@ -375,7 +375,7 @@ El diccionario de datos de las entidades maestras que operan en SharePoint y ali
   \end{tabular}
 \end{table}
 
-La integridad y seguridad de la base de datos se garantiza mediante: 1) control de acceso basado en roles (RBAC) gestionado a través de Grupos de Seguridad de Microsoft Entra ID (antes Azure Active Directory), impidiendo que contratistas o usuarios no autorizados visualicen costos unitarios o contratos; 2) versionado automático de listas en SharePoint con retención de historial de 90 días ante modificaciones; y 3) respaldos automáticos en la nube gestionados por la infraestructura corporativa de Microsoft 365.
+La integridad y seguridad de la base de datos se sustentan en: 1) control de acceso basado en roles (RBAC) gestionado a través de Grupos de Seguridad de Microsoft Entra ID (antes Azure Active Directory), impidiendo que contratistas o usuarios no autorizados visualicen costos unitarios o contratos; 2) versionado automático de listas en SharePoint con retención de historial de 90 días ante modificaciones; y 3) respaldos automáticos en la nube gestionados por la infraestructura corporativa de Microsoft 365.
 
 \subsection{Diagramas de actividades} \label{sec:diagramas_actividades} % audit:req=diagrama_actividades
 
@@ -388,7 +388,7 @@ En la Figura~\ref{fig:actividades_simulacros} se modela el diagrama de actividad
   \label{fig:actividades_simulacros}
 \end{figure}
 
-El proceso inicia cuando la encargada interactúa con el agente SERENA en diciembre para generar el plan anual. El agente, entrenado con las directrices de seguridad de ArcelorMittal, procesa en 12 minutos la distribución cronológica y espacial de al menos 48 simulacros en los distintos almacenes. Una vez depositada la matriz en SharePoint mediante el flujo inicial, el segundo flujo de Power Automate crea el programa maestro de eventos y el tercer flujo se ejecuta quincenalmente: inspecciona de forma autónoma las fechas y, cuando restan 15 días, estructura el correo de convocatoria con los adjuntos y agenda la sesión en Teams en un tiempo de 2 minutos. Al concluir todos los eventos del ciclo, el flujo consolida los datos y remite el reporte anual de cumplimiento al comité de seguridad.
+El proceso inicia cuando la encargada interactúa con el agente SERENA en diciembre para generar el plan anual. El agente, entrenado con las directrices de seguridad de ArcelorMittal, procesa en un máximo de 5 minutos la distribución cronológica y espacial de al menos 48 simulacros en los distintos almacenes. Una vez depositada la matriz en SharePoint mediante el flujo inicial, el segundo flujo de Power Automate crea el programa maestro de eventos y el tercer flujo se ejecuta cada 15 días: de forma autónoma estructura el correo de convocatoria con los adjuntos y agenda la sesión en Teams en un tiempo de 2 minutos. Al concluir todos los eventos del ciclo, el flujo consolida los datos y remite el reporte anual de cumplimiento al comité de seguridad.
 
 \subsection{Diagramas de secuencia} \label{sec:diagramas_secuencia} % audit:req=diagrama_secuencia
 
@@ -420,7 +420,7 @@ La Figura~\ref{fig:dashboard_rm_inventory} muestra la pantalla principal del tab
 
 Este tablero consolida en una sola interfaz el monitoreo integral de materias primas (ferroaleaciones e insumos críticos) y las órdenes de compra activas en SAP, atendiendo directamente el Objetivo Específico~4 y el caso de uso CU06. Es utilizado diariamente por los supervisores de compras, analistas de abastecimiento y la dirección de materiales. Muestra indicadores clave como el tonelaje de inventario disponible por almacén, el volumen de consumo semanal y mensual, las proyecciones de agotamiento de stock en días de cobertura y la distribución porcentual de pedidos abiertos por proveedor sobre el universo de las 943 materias primas catalogadas. 
 
-La arquitectura de alimentación de RM-Inventory opera de forma desacoplada y robusta: periódicamente se extrae el reporte transaccional de stock de SAP en formato Excel; un operador deposita el archivo en una carpeta de red designada, lo que dispara un flujo automatizado en Power Automate que traslada los registros hacia listas estructuradas de SharePoint Online. Desde este repositorio centralizado, el motor tabular de Power BI ingesta los datos y refresca las medidas analíticas para las 943 materias primas. Los datos base reflejan congruencia con SAP en la muestra evaluada; el desarrollo técnico y visual (MVP) se encuentra concluido al 100\,\%, quedando programada la revisión interna con el equipo de compras para la calibración final de fórmulas específicas de proyección de mercado. La calibración de fórmulas de estimación de ventas quedó explícitamente fuera del alcance y se registra en el trabajo futuro. La navegación dinámica mediante marcadores permite alternar entre la vista analítica general y la vista de detalle de órdenes sin recargar reportes separados, logrando una latencia menor a 5 segundos.
+La arquitectura de alimentación de RM-Inventory opera de forma desacoplada: periódicamente se extrae el reporte transaccional de stock de SAP en formato Excel; un operador deposita el archivo en una carpeta de red designada, lo que dispara un flujo automatizado en Power Automate que traslada los registros hacia listas estructuradas de SharePoint Online. Desde este repositorio centralizado, el motor tabular de Power BI ingesta los datos y refresca las medidas analíticas para las 943 materias primas. Los datos base reflejan congruencia con SAP en la muestra evaluada; el desarrollo técnico y visual (MVP) se encuentra concluido al 100\,\%; la revisión interna con el equipo de compras para la calibración final de fórmulas específicas de proyección de mercado está programada. La calibración de fórmulas de estimación de ventas quedó explícitamente fuera del alcance y se registra en el trabajo futuro. La navegación dinámica mediante marcadores permite alternar entre la vista analítica general y la vista de detalle de órdenes sin recargar reportes separados, con una latencia menor a 5 segundos.
 
 Por su parte, la Figura~\ref{fig:dashboard_rm_indicadores} ilustra el informe de RM-Indicadores, diseñado para reemplazar las plantillas dispersas de Excel por un análisis automatizado de evolución de precios.
 
@@ -435,7 +435,7 @@ El tablero de indicadores permite evaluar la tendencia histórica y variación p
 
 \subsubsection{Aplicaciones de captura y gestión en Power Apps}
 
-Para estandarizar la entrada de datos operativos y suprimir el error humano en transcripciones, se desarrollaron módulos en Power Apps. La Figura~\ref{fig:powerapps_registro} detalla el formulario de captura estructurada de recepciones (\emph{Arrivals}), mientras que la Figura~\ref{fig:powerapps_arrivals} presenta el módulo integrado de consulta e historial cronológico.
+Para estandarizar la entrada de datos operativos y reducir el error humano en transcripciones, se desarrollaron módulos en Power Apps. La Figura~\ref{fig:powerapps_registro} detalla el formulario de captura estructurada de recepciones (\emph{Arrivals}), mientras que la Figura~\ref{fig:powerapps_arrivals} presenta el módulo integrado de consulta e historial cronológico.
 
 \begin{figure}[H]
   \centering
@@ -444,7 +444,7 @@ Para estandarizar la entrada de datos operativos y suprimir el error humano en t
   \label{fig:powerapps_registro}
 \end{figure}
 
-El formulario de la Figura~\ref{fig:powerapps_registro} (CU01, Objetivo Específico~2) permite al personal de báscula y almacén seleccionar el material a partir de menús desplegables enlazados al catálogo oficial de 943 materias primas, seleccionar el proveedor homologado, ingresar el número de remisión y especificar el tonelaje recibido. El control implementa validaciones estrictas en tiempo de ejecución: no admite valores negativos ni nulos, verifica que la fecha no sea futura y valida la coherencia entre proveedor y contrato antes de persistir los datos en SharePoint Online.
+El formulario de la Figura~\ref{fig:powerapps_registro} (CU01, Objetivo Específico~2) permite al personal de báscula y almacén seleccionar el material a partir de menús desplegables enlazados al catálogo oficial de 943 materias primas, seleccionar el proveedor homologado, ingresar el número de remisión y especificar el tonelaje recibido. El control implementa validaciones en tiempo de ejecución: no admite valores negativos ni nulos, verifica que la fecha no sea futura y valida la coherencia entre proveedor y contrato antes de persistir los datos en SharePoint Online.
 
 \begin{figure}[H]
   \centering
@@ -488,7 +488,7 @@ La Figura~\ref{fig:copilot_serena} presenta la salida del agente SERENA, especia
   \label{fig:copilot_serena}
 \end{figure}
 
-El agente SERENA genera la matriz de distribución anual de simulacros para almacenes y seguridad operativa en un lapso de entre 2 y 12 minutos (frente a la hora que demandaba el armado manual en diciembre). La solución se implementó bajo una arquitectura dinámica y escalable: aunque habitualmente se contemplan 48 simulacros obligatorios al año, el libro de Excel permite incorporar o modificar registros de manera flexible, adaptándose el flujo de Power Automate de forma automática. Una vez que el archivo es depositado en la biblioteca de SharePoint, el flujo mostrado en la Figura~\ref{fig:flujo_almacenes_simulacros} procesa el programa maestro, agenda las reuniones quincenales en Teams y remite las convocatorias por Outlook en solo 2 minutos automáticos por evento (frente a 10 minutos manuales).
+El agente SERENA genera la matriz de distribución anual de simulacros para almacenes y seguridad operativa en un lapso de entre 2 y 5 minutos (frente a la hora que demandaba el armado manual en diciembre). La solución se implementó bajo una arquitectura dinámica y escalable: aunque habitualmente se contemplan 48 simulacros obligatorios al año, el libro de Excel permite incorporar o modificar registros de manera flexible, adaptándose el flujo de Power Automate de forma automática. Una vez que el archivo es depositado en la biblioteca de SharePoint, el flujo mostrado en la Figura~\ref{fig:flujo_almacenes_simulacros} procesa el programa maestro, agenda las reuniones quincenales en Teams y remite las convocatorias por Outlook en solo 2 minutos automáticos por evento (frente a 10 minutos manuales).
 
 \begin{figure}[H]
   \centering
@@ -517,7 +517,7 @@ El agente RM consulta directamente el repositorio central de SharePoint alimenta
 
 \subsubsection{Flujos automatizados de expedientes y notificaciones}
 
-La integración documental de contratistas y proveedores requirió articular componentes de automatización en la nube y en el escritorio. Para superar la ausencia de una API pública en el portal web de contratistas IMaS, se desarrolló el flujo de escritorio en Power Automate Desktop (RPA) ilustrado en la Figura~\ref{fig:flujo_desktop_imas}.
+La integración documental de contratistas y proveedores requirió articular componentes de automatización en la nube y en el escritorio \cite{microsoft2025cloudDesktopFlow}. Para superar la ausencia de una API pública en el portal web de contratistas IMaS, se desarrolló el flujo de escritorio en Power Automate Desktop (RPA) ilustrado en la Figura~\ref{fig:flujo_desktop_imas}.
 
 \begin{figure}[H]
   \centering
@@ -531,15 +531,15 @@ Este bot emula la navegación de un usuario autenticado: accede al portal IMaS, 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.88\linewidth]{img/flujo_expedientes_repse.png}
-  \caption{Flujo automatizado para gestión de expedientes REPSE e IMAS en Power Automate.}
+  \caption{Flujo automatizado para gestión de expedientes REPSE e IMaS en Power Automate.}
   \label{fig:flujo_repse}
 \end{figure}
 
-Este flujo (CU05, Objetivo Específico~3) toma los comprobantes descargados, cruza el Registro Federal de Contribuyentes (RFC) contra el maestro de proveedores de SAP, genera dinámicamente la estructura jerárquica de carpetas del expediente en SharePoint Online y actualiza los metadatos de cumplimiento legal (REPSE / Auditoría del IMSS). 
+Este flujo (CU05, Objetivo Específico~3) toma los comprobantes descargados, cruza el Registro Federal de Contribuyentes (RFC) contra el maestro de proveedores de SAP, genera dinámicamente la estructura jerárquica de carpetas del expediente en SharePoint Online y actualiza los metadatos de cumplimiento legal (REPSE / Auditoría del IMSS).
 
-De forma complementaria, para los proveedores que remiten su documentación probatoria a través de correo electrónico corporativo, se desarrolló un flujo de nube específico en Power Automate. Este flujo monitorea la bandeja de entrada, filtra los mensajes que responden a los asuntos específicos de cumplimiento de contratistas, identifica al proveedor remitente, crea o ubica automáticamente su carpeta en SharePoint y extrae la totalidad de los archivos adjuntos (opiniones de cumplimiento del SAT, IMSS y constancias REPSE) en un tiempo menor a 3 minutos por mensaje, eliminando la labor manual previa que demandaba aproximadamente 10 minutos por correo en abrir, descargar y clasificar individualmente cada archivo adjunto.
+De forma complementaria, para los proveedores que remiten su documentación probatoria a través de correo electrónico corporativo, se desarrolló un flujo de nube específico en Power Automate. Este flujo monitorea la bandeja de entrada, filtra los mensajes que responden a los asuntos específicos de cumplimiento de contratistas, identifica al proveedor remitente, crea o ubica automáticamente su carpeta en SharePoint y extrae la totalidad de los archivos adjuntos (opiniones de cumplimiento del SAT, IMSS y constancias REPSE) en un tiempo menor a 3 minutos por mensaje, eliminando la labor manual previa que demandaba aproximadamente 10 minutos por correo para abrir, descargar y clasificar individualmente cada archivo adjunto.
 
-Gracias a esta arquitectura coordinada de escritorio y nube, el tiempo de conformación integral de expedientes se redujo de un rango manual previo de 15--20 minutos por contratista a solo 1.5--2 minutos para el primer expediente y a 1 minuto para los registros subsecuentes en cola, garantizando un repositorio documental perenne y reutilizable para cualquier ciclo de auditoría anual.
+Gracias a esta arquitectura coordinada de escritorio y nube, el tiempo de conformación integral de expedientes se redujo de un rango manual previo de 15--20 minutos por contratista a solo 1.5--2 minutos para el primer expediente y a 1 minuto para los registros subsecuentes en cola, lo que genera un repositorio documental permanente y reutilizable para cualquier ciclo de auditoría anual.
 
 Por otro lado, la Figura~\ref{fig:flujo_mrp} y la Figura~\ref{fig:prueba_notificaciones} exhiben la orquestación de alertas para materiales críticos en el área de MRP y la evidencia de recepción de notificaciones en el cliente corporativo de Microsoft Outlook.
 
@@ -557,22 +557,22 @@ Por otro lado, la Figura~\ref{fig:flujo_mrp} y la Figura~\ref{fig:prueba_notific
   \label{fig:prueba_notificaciones}
 \end{figure}
 
-El flujo de notificación de MRP monitorea los umbrales de stock calculados en el modelo analítico sobre las 943 materias primas. Cuando un material alcanza niveles inferiores al stock de seguridad o se detecta un retraso en una orden de compra abierta en SAP, el flujo estructura de forma automática un correo electrónico con formato enriquecido (HTML) dirigido al comprador responsable, adjuntando la tabla con el déficit proyectado. Este mecanismo reduce el tiempo de reacción operativa ante potenciales desabastos, asegurando la continuidad productiva de la planta siderúrgica.
+El flujo de notificación de MRP monitorea los umbrales de stock calculados en el modelo analítico sobre las 943 materias primas. Cuando un material alcanza niveles inferiores al stock de seguridad o se detecta un retraso en una orden de compra abierta en SAP, el flujo estructura de forma automática un correo electrónico con formato enriquecido (HTML) dirigido al comprador responsable, adjuntando la tabla con el déficit proyectado. Este mecanismo reduce el tiempo de reacción operativa ante potenciales desabastos, contribuyendo a la continuidad productiva de la planta siderúrgica.
 
 \subsubsection{Actividades complementarias de ingeniería y aseguramiento operativo}
 
-Durante el periodo de estadía profesional de 600 horas, el desarrollo del sistema se complementó con una inmersión profunda en las operaciones cotidianas del área de compras y abastecimiento de materias primas de ArcelorMittal México. Estas actividades no solo permitieron diagnosticar con precisión los cuellos de botella de los procesos, sino que validaron la funcionalidad de las soluciones tecnológicas en escenarios reales:
+Durante el periodo de estadía profesional de 600 horas, el desarrollo del sistema se complementó con una inmersión en las operaciones cotidianas del área de compras y abastecimiento de materias primas de ArcelorMittal México. Estas actividades no solo permitieron diagnosticar con precisión los cuellos de botella de los procesos, sino que validaron la funcionalidad de las soluciones tecnológicas en escenarios reales:
 
 \begin{enumerate}
-    \item \textbf{Gestión de facturación y solicitudes de pedido en SAP:} Se ejecutó directamente el proceso de recepción, validación de órdenes de compra y revisión de facturas contra remisiones de entrada, así como la generación y seguimiento de solicitudes de pedido (\emph{solpeds}) mediante las transacciones transaccionales estándar (\texttt{ME51N}, \texttt{ME53N}). Esta experiencia práctica permitió codificar con exactitud las reglas de negocio incorporadas en los agentes HERMENEGILDO y RM.
-    \item \textbf{Aseguramiento de calidad y testeo web (QA):} Se realizaron pruebas funcionales exhaustivas sobre las plataformas web corporativas para el alta y catalogación de nuevos materiales e insumos metalúrgicos (Figura~\ref{fig:testeo_materiales}). Se identificaron y reportaron excepciones en la carga de fichas técnicas y validación de campos requeridos, optimizando la integridad del maestro de materiales.
+    \item \textbf{Gestión de facturación y solicitudes de pedido en SAP:} Se ejecutó directamente el proceso de recepción, validación de órdenes de compra y revisión de facturas contra remisiones de entrada, así como la generación y seguimiento de solicitudes de pedido (\emph{solpeds}) mediante las transacciones estándar (\texttt{ME51N}, \texttt{ME53N}). Esta experiencia práctica permitió codificar con exactitud las reglas de negocio incorporadas en los agentes HERMENEGILDO y RM.
+    \item \textbf{Aseguramiento de calidad y pruebas funcionales web (QA):} Se realizaron pruebas funcionales sobre las plataformas web corporativas para el alta y catalogación de nuevos materiales e insumos metalúrgicos (Figura~\ref{fig:testeo_materiales}). Se identificaron y reportaron excepciones en la carga de fichas técnicas y validación de campos requeridos, optimizando la integridad del maestro de materiales.
     \begin{figure}[H]
       \centering
       \includegraphics[width=0.88\linewidth]{img/prueba_testeo_alta_materiales.png}
       \caption{Pruebas de aseguramiento de calidad y testeo funcional en la plataforma web corporativa de alta de materiales.}
       \label{fig:testeo_materiales}
     \end{figure}
-    \item \textbf{Auditoría de expedientes y gobernanza documental:} Se colaboró activamente en la revisión manual y muestreo de expedientes legales de contratistas para las auditorías del IMSS y cumplimiento REPSE, lo cual sirvió para diseñar los algoritmos de detección de discrepancias y establecer la línea base de tiempos manuales (15 a 20 minutos por contratista).
+    \item \textbf{Auditoría de expedientes y gobernanza documental:} Se colaboró en la revisión manual y muestreo de expedientes legales de contratistas para las auditorías del IMSS y el cumplimiento de REPSE, lo cual sirvió para diseñar los algoritmos de detección de discrepancias y establecer la línea base de tiempos manuales (15 a 20 minutos por contratista).
     \item \textbf{Transferencia tecnológica y capacitación operativa:} Se diseñaron sesiones de capacitación personalizada para el analista de datos y compradores del área, instruyéndolos en la navegación por marcadores en Power BI, el mantenimiento de políticas mediante Power Apps y el uso de prompts estructurados en Microsoft 365 Copilot, asegurando la adopción y sostenibilidad de la solución.
-    \item \textbf{Elaboración de reportes semanales y presentaciones directivas:} De manera periódica se consolidaron los reportes de desempeño de las distintas subáreas de compras (chatarra, ferroaleaciones, refacciones y contratos de servicios), preparando informes analíticos y participando activamente en su presentación ejecutiva durante las juntas semanales de seguimiento ante la dirección de control de materiales.
+    \item \textbf{Elaboración de reportes semanales y presentaciones directivas:} De manera periódica se consolidaron los reportes de desempeño de las distintas subáreas de compras (chatarra, ferroaleaciones, refacciones y contratos de servicios), preparando informes analíticos y participando en su presentación ejecutiva durante las juntas semanales de seguimiento ante la dirección de control de materiales.
 \end{enumerate}

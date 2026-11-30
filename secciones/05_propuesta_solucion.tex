@@ -11,7 +11,7 @@ La solución propuesta consiste en el diseño, desarrollo e integración de un e
 
 La arquitectura general de la solución se estructura en dos pilares interconectados, representados en la Figura~\ref{fig:arquitectura}:
 \begin{enumerate}
-    \item \textbf{Capa de automatización operativa y conciliación:} Conecta los flujos de trabajo basados en reglas con los sistemas internos de la empresa (SAP e IMaS), el correo corporativo y los repositorios de SharePoint. Se encarga de la ingestión automatizada de datos, la extracción y clasificación de adjuntos, la conciliación documental para auditorías regulatorias (Auditorías del IMSS y REPSE) y la alimentación programada de las estructuras de datos operativas.
+    \item \textbf{Capa de automatización operativa y conciliación:} Conecta los flujos de trabajo basados en reglas con los sistemas internos de la empresa (SAP e IMaS), el correo corporativo y los repositorios de SharePoint. Se encarga de la ingesta automatizada de datos, la extracción y clasificación de adjuntos, la conciliación documental para auditorías regulatorias (Auditorías del IMSS y REPSE) y la alimentación programada de las estructuras de datos operativas.
     \item \textbf{Capa analítica y de asistencia conversacional:} Transforma los datos consolidados en tableros de control interactivos en Power BI (RM-Inventory e INDICADORES), alimentados por aplicaciones en Power Apps para el registro estructurado de recepciones (\emph{arrivals}) y políticas de inventario. De manera complementaria, integra tres agentes especializados bajo Microsoft 365 Copilot: el agente \textbf{HERMENEGILDO} para la planeación de requerimientos de materiales (MRP), el agente \textbf{SERENA} para la gestión y planeación de simulacros en almacenes y seguridad (articulado con un flujo de notificaciones periódicas), y el agente \textbf{RM} para la consulta ejecutiva de materias primas e insumos.
 \end{enumerate}
 
@@ -27,17 +27,17 @@ La arquitectura general de la solución se estructura en dos pilares interconect
 Dado que la estadía profesional cuenta con un límite estricto de 600 horas de dedicación en un cuatrimestre, resulta imperativo establecer prioridades operativas para asegurar que los componentes entregados alcancen un nivel de madurez, estabilidad y validación funcional completo, en lugar de dispersar esfuerzos en módulos inacabados \cite{harmon2019bpm}. La propuesta se organiza en dos niveles de alcance, cuya viabilidad técnica fue evaluada y aprobada en la matriz de viabilidad correspondiente (descrita en el Plan de trabajo):
 
 \begin{enumerate}
-    \item \textbf{Alcance Mínimo Viable (MVP - Indispensable, 480 horas):} Concentra el 80\,\% del esfuerzo en los entregables críticos que resuelven directamente la problemática operativa de compras:
+    \item \textbf{Alcance Mínimo Viable (MVP: indispensable, 480 horas):} Concentra el 80\,\% del esfuerzo en los entregables críticos que resuelven directamente la problemática operativa de compras:
     \begin{itemize}
         \item \emph{Consolidación de RM-Inventory en Power BI (160 h):} Culminación del modelo relacional dimensional para el catálogo de 943 materias primas del área de materiales (dentro del universo de más de 100,000 materiales de la empresa), cálculo de KPIs de inventario físico y órdenes de compra activas en SAP, algoritmos de proyección de agotamiento y navegación dinámica mediante marcadores.
-        \item \emph{Conciliación SAP--IMaS y flujos de aprovisionamiento (140 h):} Automatización del cotejo masivo de contratistas para las auditorías del IMSS y cumplimiento normativo REPSE, reestructuración escalable del flujo \texttt{Consumos\_SAP} y extracción automatizada de correos y adjuntos hacia SharePoint.
+        \item \emph{Conciliación SAP--IMaS y flujos de aprovisionamiento (140 h):} Automatización del cotejo masivo de proveedores para las auditorías del IMSS y cumplimiento normativo REPSE, reestructuración escalable del flujo \texttt{Consumos\_SAP} y extracción automatizada de correos y adjuntos hacia SharePoint.
         \item \emph{Desarrollo de aplicaciones en Power Apps (80 h):} Construcción de la interfaz para estandarizar la captura de recepciones de materias primas (\emph{Arrivals}) y el módulo CRUD de políticas de inventario.
         \item \emph{Automatización del proyecto INDICADORES (60 h):} Creación de la interfaz en Power Apps para estandarizar el registro de precios de materias primas y visualización histórica en Power BI.
         \item \emph{Pruebas integrales y documentación de arquitectura (40 h):} Ejecución de pruebas funcionales, verificación de tiempos, bitácoras de cambios y manuales de usuario.
     \end{itemize}
     \item \textbf{Alcance Complementario y Prototípico (120 horas):} Representa el 20\,\% del tiempo restante y atiende el desarrollo y calibración de los tres asistentes conversacionales en Microsoft 365 Copilot:
     \begin{itemize}
-        \item \emph{Agentes de IA especializados (120 h):} Ante la restricción de licencias de Copilot Studio en ciertas áreas, se diseñó una solución híbrida con agentes nativos en Microsoft 365 Copilot: 1) el agente \textbf{HERMENEGILDO}, entrenado para interpretar transacciones de SAP y parametrizar la planeación de requerimientos de materiales (MRP), 2) el agente \textbf{SERENA}, configurado para generar la matriz anual de simulacros de almacén y coordinado con un flujo de Power Automate para el seguimiento quincenal y reuniones, y 3) el agente \textbf{RM}, conectado al repositorio central de SharePoint para responder consultas y generar reportes de materias primas. Su desempeño se evalúa cuantitativamente mediante reducción de tiempos de respuesta y precisión analítica.
+        \item \emph{Agentes de IA especializados (120 h):} Ante la restricción de licencias de Copilot Studio en ciertas áreas, se diseñó una solución híbrida con agentes nativos en Microsoft 365 Copilot: 1) el agente \textbf{HERMENEGILDO}, entrenado para interpretar transacciones de SAP y parametrizar la planeación de requerimientos de materiales (MRP), 2) el agente \textbf{SERENA}, configurado para generar la matriz anual de simulacros de almacén y coordinado con un flujo de Power Automate para el seguimiento quincenal y reuniones, y 3) el agente \textbf{RM}, conectado al repositorio central de SharePoint para responder consultas y generar reportes de materias primas. Su desempeño se evaluó cuantitativamente mediante la reducción de tiempos de respuesta y la precisión analítica, conforme al protocolo descrito en la Sección~\ref{sec:propuesta}.
     \end{itemize}
 \end{enumerate}
 
@@ -61,9 +61,9 @@ La Tabla~\ref{tab:roles} define los usuarios de la solución y sus correspondien
     \addlinespace
     Supervisores de almacén y materias primas & Monitorean proyecciones de stock y órdenes de compra abiertas en Power BI, y validan la consistencia de recepciones físicas frente a registros de SAP. \\
     \addlinespace
-    Auditores internos y dirección de compras & Inspeccionan el estatus de cumplimiento documental de contratistas (Auditorías del IMSS y REPSE) y evalúan la serie histórica de precios de insumos clave. \\
+    Auditores internos y dirección de compras & Inspeccionan el estatus de cumplimiento documental de proveedores (Auditorías del IMSS y REPSE) y evalúan la serie histórica de precios de insumos clave. \\
     \addlinespace
-    Proveedores y contratistas externos & Suministran facturas, remisiones y comprobantes de cumplimiento laboral bajo formatos estandarizados. \\
+    Proveedores externos & Suministran facturas, remisiones y comprobantes de cumplimiento laboral bajo formatos estandarizados. \\
     \addlinespace
     Administración de TI y seguridad & Gestiona permisos de red, asignación de licencias de Microsoft 365 y supervisa la gobernanza de datos en SharePoint. \\
     \bottomrule
@@ -84,7 +84,7 @@ Los requisitos funcionales (Tabla~\ref{tab:rf}) y no funcionales (Tabla~\ref{tab
     \midrule
     REQF01 & Orquestar flujos de trabajo automáticos que extraigan, validen y sincronicen registros entre correos electrónicos, archivos Excel y SharePoint. \\
     REQF02 & Extraer y clasificar automáticamente archivos adjuntos de correos operativos de compras, almacenándolos en bibliotecas estructuradas según metadatos de proveedor y fecha. \\
-    REQF03 & Conciliar matricialmente la relación de contratistas de SAP con la base de IMaS, generando reportes automáticos de discrepancias para las auditorías del IMSS y REPSE. \\
+    REQF03 & Conciliar matricialmente la relación de proveedores de SAP con la base de IMaS, generando reportes automáticos de discrepancias para las auditorías del IMSS y REPSE. \\
     REQF04 & Integrar en el tablero RM-Inventory de Power BI la relación de stock físico de materias primas con las órdenes de compra activas en SAP. \\
     REQF05 & Calcular dinámicamente proyecciones de consumo de materias primas y días de inventario disponible mediante expresiones analíticas DAX. \\
     REQF06 & Estandarizar mediante una aplicación de Power Apps la captura de indicadores de precios por material, eliminando el llenado manual de hojas de cálculo aisladas. \\
@@ -103,7 +103,7 @@ Los requisitos funcionales (Tabla~\ref{tab:rf}) y no funcionales (Tabla~\ref{tab
     \textbf{Clave} & \textbf{Descripción del requisito no funcional} \\
     \midrule
     REQNF01 & \textbf{Rendimiento analítico:} El tiempo de carga y filtrado dinámico entre vistas y marcadores en Power BI no debe exceder los 5 segundos bajo la red corporativa. \\
-    REQNF02 & \textbf{Latencia del agente de IA:} El asistente conversacional en Microsoft 365 Copilot debe procesar y desplegar respuestas en un tiempo menor a 6 segundos por consulta. \\
+    REQNF02 & \textbf{Latencia del agente de IA:} El asistente conversacional en Microsoft 365 Copilot debe entregar sus respuestas en un tiempo considerablemente menor al requerido por el proceso manual equivalente. \\
     REQNF03 & \textbf{Disponibilidad operativa:} Los flujos automatizados y tableros deben mantener una disponibilidad de servicio $\ge 98$\,\% durante el horario laboral corporativo. \\
     REQNF04 & \textbf{Integridad de datos:} La captura mediante Power Apps debe garantizar un 0\,\% de errores tipográficos en campos numéricos y de fechas mediante validación de esquema. \\
     REQNF05 & \textbf{Seguridad y gobernanza:} El acceso a tableros, listas y respuestas del agente debe estar estrictamente regulado por el control de acceso basado en roles (RBAC) de Microsoft 365. \\
@@ -117,12 +117,12 @@ Los requisitos funcionales (Tabla~\ref{tab:rf}) y no funcionales (Tabla~\ref{tab
 La elección tecnológica responde a la necesidad de construir una solución robusta y escalable aprovechando las plataformas corporativas existentes en ArcelorMittal México, evitando costos adicionales de licenciamiento externo y acelerando la puesta en producción frente a desarrollos tradicionales a medida \cite{harmon2019bpm}:
 
 \begin{itemize}
-    \item \textbf{Microsoft Power Automate (Cloud y Desktop):} Motor de orquestación de bajo código para la automatización de flujos basados en eventos y la ejecución de tareas programadas. Para la integración con SharePoint, Outlook y OneDrive se maximizó el uso de conectores y disparadores programados.
+    \item \textbf{Microsoft Power Automate (Cloud y Desktop):} Motor de orquestación de bajo código para la automatización de flujos basados en eventos y la ejecución de tareas programadas. Para la integración con SharePoint, Outlook y OneDrive se priorizó el uso de conectores estándar y disparadores programados.
     \item \textbf{Office Scripts (TypeScript):} Solución pro-code ligera ejecutada en la nube para procesar de forma masiva transformaciones tabulares complejas en libros de Excel, superando las limitaciones de rendimiento de los bloques visuales básicos y mitigando riesgos de seguridad de macros VBA \cite{microsoft2025officeScriptsIntro}.
-    \item \textbf{SharePoint Online:} Repositorio centralizado para listas operativas y bibliotecas de gestión documental basadas en metadatos, garantizando integridad referencial y auditoría estandarizada.
+    \item \textbf{SharePoint Online:} Repositorio centralizado para listas operativas y bibliotecas de gestión documental basadas en metadatos, que favorece la integridad referencial lógica y una auditoría estandarizada.
     \item \textbf{Microsoft Power BI:} Plataforma de inteligencia de negocios para el modelado relacional en estrella, formulación de métricas DAX y despliegue de tableros interactivos con actualización programada \cite{sharda2020analytics}.
     \item \textbf{Microsoft Power Apps:} Interfaz gráfica de usuario para digitalizar y validar la captura de datos de compras, asegurando la uniformidad antes de alimentar los flujos analíticos.
-    \item \textbf{Microsoft 365 Copilot:} Entorno para la configuración del prototipo del agente de IA asistencial, aprovechando capacidades nativas de RAG sobre fuentes documentales de SharePoint bajo gobernanza empresarial y sin requerir el licenciamiento adicional de Copilot Studio \cite{microsoft2026copilotStudioOverview}.
+    \item \textbf{Microsoft 365 Copilot:} Entorno para la configuración del prototipo del agente de IA asistencial, que aprovecha la fundamentación de sus respuestas en datos organizacionales (un esquema tipo RAG) sobre fuentes documentales de SharePoint bajo gobernanza empresarial. Dado que no se contó con licencia de Copilot Studio, los agentes se configuraron de forma nativa en Microsoft 365 Copilot \cite{microsoft2026copilot365}.
 \end{itemize}
 
 La Tabla~\ref{tab:obj_componente} detalla la trazabilidad formal entre cada uno de los objetivos específicos y los componentes y requisitos que los materializan.
@@ -135,7 +135,7 @@ La Tabla~\ref{tab:obj_componente} detalla la trazabilidad formal entre cada uno 
     \toprule
     \textbf{Objetivo} & \textbf{Componente de la solución} & \textbf{Requisitos asociados} \\
     \midrule
-    Obj. 1 & Matriz de diagnóstico y selección técnica de procesos candidatos & REQF01, REQNF06 \\
+    Obj. 1 & Matriz de diagnóstico y selección técnica de procesos candidatos & Origen de los requisitos REQF01--REQF08 y REQNF01--REQNF06 (levantamiento de requerimientos) \\
     Obj. 2 & Formularios de captura y validación en Power Apps & REQF06, REQNF04 \\
     Obj. 3 & Algoritmos de validación y conciliación matricial SAP--IMaS & REQF03, REQNF05, REQNF06 \\
     Obj. 4 & Tablero analítico RM-Inventory en Power BI (KPIs y marcadores) & REQF04, REQF05, REQF08, REQNF01 \\
@@ -147,7 +147,7 @@ La Tabla~\ref{tab:obj_componente} detalla la trazabilidad formal entre cada uno 
 
 \subsection{Plan de trabajo y cronograma}
 
-La estadía comprende un total de 600 horas efectivas de trabajo técnico, programadas del 31 de agosto al 4 de diciembre de 2026. La Tabla~\ref{tab:cronograma} desglosa las actividades del cuatrimestre, vinculándolas con los objetivos específicos y asignando el volumen de horas correspondiente para asegurar la culminación del MVP.
+La estadía comprende un total de 600 horas efectivas de trabajo técnico, programadas del 31 de agosto al 4 de diciembre de 2026. La Tabla~\ref{tab:cronograma} desglosa las actividades del cuatrimestre, vinculándolas con los objetivos específicos y asignando el volumen de horas correspondiente para asegurar la culminación del MVP. Los periodos indican la fecha de inicio y de término de cada actividad; algunas se desarrollaron de forma parcialmente simultánea, por lo que las horas indicadas corresponden a la dedicación total a cada actividad, distribuida a lo largo de su periodo, y no a horas consecutivas. La Tabla agrupa las horas por periodo de ejecución, mientras que el desglose del alcance mínimo viable las agrupa por componente; en ambos casos la suma es de 600 horas.
 
 \begin{table}[H]
   \centering
@@ -180,23 +180,23 @@ El estado de avance final de los componentes del ecosistema al término del peri
     \midrule
     Diagnóstico y selección de procesos & 100\,\% & Concluido. Matriz de viabilidad aprobada por la asesoría empresarial y académica. \\
     \addlinespace
-    Flujos de Power Automate y correos & 100\,\% & Flujos base de extracción, \texttt{Consumos\_SAP}, conciliación SAP--IMaS y notificaciones operando en producción. \\
+    Flujos de Power Automate y correos & 100\,\% & Flujos base de extracción, \texttt{Consumos\_SAP}, conciliación SAP--IMaS y notificaciones operando en producción. En una muestra de 25 expedientes, los archivos que aparecen en la aplicación coincidieron al 100\,\% con los guardados en el expediente. \\
     \addlinespace
-    Tablero RM-Inventory en Power BI & 100\,\% & Concluido (MVP). Modelo relacional dimensional, métricas DAX y vistas de navegación concluidas con 100\,\% de concordancia frente a SAP en la muestra evaluada. \\
+    Tablero RM-Inventory en Power BI & 100\,\% & Concluido (MVP). Modelo relacional dimensional, métricas DAX y vistas de navegación concluidas. \\
     \addlinespace
     Proyecto INDICADORES & 100\,\% & Concluido. Aplicación en Power Apps para captura de precios y tablero analítico histórico validados por el área. \\
     \addlinespace
-    Prototipo de Agente de IA & 100\,\% & Concluido. Prototipo funcional implementado con 3 agentes (HERMENEGILDO, SERENA y RM), evaluados y validados con el banco de 30 consultas. \\
+    Prototipo de agentes de IA & 100\,\% & Concluido. Prototipo funcional implementado con 3 agentes (HERMENEGILDO, SERENA y RM), evaluados y validados con el banco de 30 consultas. \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsubsection{Justificación metodológica del ciclo de desarrollo de los agentes de IA}
 
-La materialización del prototipo de los tres agentes de inteligencia artificial en Microsoft 365 Copilot cubrió satisfactoriamente las cinco fases metodológicas de su ciclo integral de ingeniería (100\,\% concluido):
+La materialización del prototipo de los tres agentes de inteligencia artificial en Microsoft 365 Copilot cubrió las cinco fases metodológicas de su ciclo integral de ingeniería (100\,\% concluido):
 
 \begin{itemize}
-    \item \textbf{Fase 1: Especificación de casos de uso y curación de conocimiento (20\,\% de ponderación):} Levantamiento de requerimientos operativos, recopilación y normalización de políticas corporativas, especificaciones técnicas de materias primas y directrices para contratistas, estructuradas en SharePoint. $\rightarrow$ \textbf{Concluida al 100\,\%}.
+    \item \textbf{Fase 1: Especificación de casos de uso y curación de conocimiento (20\,\% de ponderación):} Levantamiento de requerimientos operativos, recopilación y normalización de políticas corporativas, especificaciones técnicas de materias primas y directrices para proveedores, estructuradas en SharePoint. $\rightarrow$ \textbf{Concluida al 100\,\%}.
     \item \textbf{Fase 2: Conexión y configuración de fuentes documentales (25\,\%):} Configuración del entorno de RAG, vinculación de repositorios de SharePoint y autenticación RBAC con gobernanza de datos. $\rightarrow$ \textbf{Concluida al 100\,\%}.
     \item \textbf{Fase 3: Diseño de flujos conversacionales y acciones asistidas (25\,\%):} Parametrización de respuestas generativas, integración con flujos de Power Automate y estructuración de prompts de sistema. $\rightarrow$ \textbf{Concluida al 100\,\%}.
     \item \textbf{Fase 4: Evaluación experimental con banco de consultas (20\,\%):} Ejecución del conjunto de pruebas de 30 preguntas frente a la rúbrica formal y ajuste de directrices de respuesta. $\rightarrow$ \textbf{Concluida al 100\,\%}.
@@ -205,7 +205,7 @@ La materialización del prototipo de los tres agentes de inteligencia artificial
 
 \subsection{Criterios de éxito y evaluación de resultados}
 
-Para evaluar rigurosamente el impacto del proyecto frente a la situación previa y evitar ambigüedades cualitativas, se estableció una línea base documentada mediante mediciones directas de los procesos manuales al inicio de la estadía (31 ago--11 sep 2026), comparándola contra metas cuantitativas verificables y tamaños de muestra representativos (Tabla~\ref{tab:criterios_exito}).
+Para evaluar rigurosamente el impacto del proyecto frente a la situación previa y evitar ambigüedades cualitativas, se estableció una línea base documentada mediante mediciones directas de los procesos manuales al inicio de la estadía (31 ago--11 sep 2026), comparándola contra metas cuantitativas verificables y tamaños de muestra definidos para cada indicador (Tabla~\ref{tab:criterios_exito}).
 
 \begin{table}[H]
   \centering
@@ -216,7 +216,7 @@ Para evaluar rigurosamente el impacto del proyecto frente a la situación previa
     \toprule
     \textbf{Proceso / Módulo} & \textbf{Línea base (manual)} & \textbf{Meta cuantificable} & \textbf{Método y muestra de verificación} \\
     \midrule
-    Conciliación y expedientes IMAS/REPSE & 15 a 20 min por expediente en búsqueda y armado manual. & 1.5 a 2 min primer expediente; 1 min en cola. & Muestra de 25 expedientes auditados manualmente y 284 contratistas evaluados; historial de flujos de Power Automate (periodo: oct--nov 2026). \\
+    Conciliación de expedientes IMaS/REPSE & 15 a 20 min por expediente en búsqueda y armado manual. & 1.5 a 2 min primer expediente; 1 min en cola. & Muestra de 25 expedientes auditados manualmente y 284 expedientes de proveedores evaluados; historial de flujos de Power Automate (periodo: oct--nov 2026). \\
     \addlinespace
     Ingesta de comprobantes por correo (REPSE / IMSS) & $\approx 10$ min por correo en revisión y descarga manual. & $\le 3$ min automáticos por correo; sin intervención. & Muestra de 40 correos procesados; verificación de carpetas en SharePoint (periodo: oct 2026). \\
     \addlinespace
@@ -224,53 +224,54 @@ Para evaluar rigurosamente el impacto del proyecto frente a la situación previa
     \addlinespace
     Análisis de requerimientos de materiales (HERMENEGILDO) & Hasta 20 min por análisis manual en transacciones SAP. & Reducción a 40 s--5 min con entrega de Excel y gráfica. & Muestra de 30 corridas de cálculo de \texttt{EXP REAL}; bitácora de Microsoft 365 Copilot (periodo: nov 2026). \\
     \addlinespace
-    Planeación y seguimiento de simulacros (SERENA) & 1 h en planeación anual; 10 min por agenda de reunión. & Matriz Excel en 2--12 min; agenda automática en 2 min. & Universo de 48 simulacros anuales; auditoría de eventos en Teams y Outlook (periodo: oct--nov 2026). \\
+    Planeación y seguimiento de simulacros (SERENA) & 1 h en planeación anual; 10 min por agenda de reunión. & Matriz Excel en 2--5 min; agenda automática en 2 min. & Universo de 48 simulacros anuales; auditoría de eventos en Teams y Outlook (periodo: oct--nov 2026). \\
     \addlinespace
-    Captura de precios e historial (INDICADORES) & 2.5 h semanales transcribiendo cotizaciones a Excel. & Reducción a $\le 45$ min/semana (meta $\ge 75$\,\%, resultado 70\,\%); 0\,\% errores de tipeo. & Muestra de 50 capturas en Power Apps vs. bitácora histórica (periodo: oct--nov 2026). \\
+    Captura de precios e historial (INDICADORES) & 2.5 h semanales transcribiendo cotizaciones a Excel. & Meta: reducción $\ge 75$\,\% ($\le 37.5$ min/semana); resultado observado: 70\,\% ($\le 45$ min/semana); 0\,\% errores de tipeo. & Muestra de 50 capturas en Power Apps vs. bitácora histórica (periodo: oct--nov 2026). \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsubsection{Operacionalización de indicadores cualitativos}
 
-Para dotar de validez científica y técnica a los beneficios esperados, se definen indicadores objetivos para comprobar expresiones operativas:
+Para dotar de validez técnica y objetividad a los beneficios esperados, se definen indicadores objetivos para comprobar expresiones operativas:
 \begin{itemize}
     \item \textbf{Mayor precisión:} Se comprueba mediante dos métricas verificadas empíricamente:
     \begin{enumerate}
-        \item \emph{Tasa de error tipográfico en captura:} Se mide como el porcentaje de campos numéricos o de fecha con inconsistencias semánticas o de formato. Mediante las validaciones de tipo en Power Apps evaluadas sobre una muestra de 50 capturas consecutivas (oct--nov 2026), el error histórico ($\approx 5$\,\%) se redujo a 0 errores observados (0\,\%, IC 95\,\% superior $\approx 6$\,\%).
-        \item \emph{Efectividad en detección de expedientesSAP--IMaS:} Se mide como la proporción de registros identificados por el algoritmo. Sobre 25 expedientes auditados manualmente, se obtuvo 100\,\% de consistencia (25/25); sobre 284 expedientes evaluados, el sistema alcanzó una efectividad de detección del 98.6\,\% (280/284).
+        \item \emph{Tasa de error tipográfico en captura:} Se mide como el porcentaje de campos numéricos o de fecha con inconsistencias semánticas o de formato. Mediante las validaciones de tipo en Power Apps evaluadas sobre una muestra de 50 capturas consecutivas (oct--nov 2026), frente a un error histórico de $\approx 5$\,\% se observaron 0 errores (IC 95\,\% superior $\approx 6$\,\%). Con este tamaño de muestra no es posible concluir estadísticamente una reducción, por lo que el resultado se reporta como ausencia de errores observados.
+        \item \emph{Efectividad en detección de expedientes SAP--IMaS:} Se mide como la proporción de expedientes identificados correctamente por el algoritmo. Sobre 25 expedientes auditados manualmente, se obtuvo 100\,\% de consistencia (25/25), entendida como la coincidencia entre los archivos que aparecen en la aplicación y los que se guardan en el expediente; sobre 284 expedientes de proveedores evaluados, el sistema alcanzó una efectividad de detección del 98.6\,\% (280/284).
     \end{enumerate}
     \item \textbf{Disponibilidad inmediata:} Se comprueba mediante tres parámetros de infraestructura:
     \begin{enumerate}
         \item \emph{Puntualidad del refresco de datos (REQNF03):} El 100\,\% de las ejecuciones programadas del modelo de datos de RM-Inventory durante el periodo evaluado (sep--nov 2026) se completaron antes de las 08:00 h (inicio del turno operativo), manteniendo una disponibilidad $\ge 98$\,\% en horario laboral.
         \item \emph{Latencia de visualización en Power BI (REQNF01):} Tiempo de respuesta al alternar marcadores o filtros dinámicos inferior a 5 segundos.
-        \item \emph{Latencia conversacional del agente de IA (REQNF02):} Tiempo de despliegue de respuesta promedio de 3.8 segundos (máximo 5.5 s) por consulta interactiva, cumpliendo con el umbral $< 6$ s.
+        \item \emph{Tiempo de respuesta del agente de IA (REQNF02):} Se compara el tiempo de entrega de cada agente contra el del proceso manual equivalente: HERMENEGILDO entrega su análisis en 40 s a 5 min frente a 20 min manuales, y SERENA genera la matriz anual en 2 a 5 min frente a 1 h (Tabla~\ref{tab:criterios_exito}).
     \end{enumerate}
 \end{itemize}
 
 \subsubsection{Protocolo de evaluación y resultados del agente de inteligencia artificial}
 
-Para evaluar objetivamente el desempeño de los agentes de IA y asegurar correspondencia entre el diseño y los resultados operativos medibles, se estructuró un \textbf{banco de pruebas de 30 consultas operativas reales} (10 para HERMENEGILDO, 10 para SERENA y 10 para RM). La instrucción base exige entregar salidas visualmente enriquecidas (reportes en Excel o PowerPoint, gráficas representativas del estado y explicaciones ejecutivas breves sin saturación de texto). Las consultas se distribuyen en tres categorías alineadas a la función de cada agente:
+Para evaluar objetivamente el desempeño de los agentes de IA y asegurar la correspondencia entre el diseño y los resultados operativos medibles, se estructuró un \textbf{banco de pruebas de 30 consultas operativas reales} (10 para HERMENEGILDO, 10 para SERENA y 10 para RM). La instrucción base exige entregar salidas visualmente enriquecidas (reportes en Excel o PowerPoint, gráficas representativas del estado y explicaciones ejecutivas breves sin saturación de texto). Las consultas se distribuyen en tres categorías alineadas a la función de cada agente:
 \begin{enumerate}
-    \item \textbf{Categoría A (10 consultas - HERMENEGILDO):} Cálculo de MRP, análisis de transacciones SAP (\texttt{ME3M}, \texttt{MC.A}, \texttt{ME2N}), proyecciones de cobertura y expeditación real (\texttt{EXP REAL}).
-    \item \textbf{Categoría B (10 consultas - SERENA):} Planeación de simulacros en almacenes, directrices de seguridad operativa y generación de matrices anuales dinámicas.
-    \item \textbf{Categoría C (10 consultas - RM):} Consultas de stock de materias primas, estatus de órdenes de compra, especificaciones técnicas y normativas de recepción en almacén.
+    \item \textbf{Categoría A (10 consultas: HERMENEGILDO):} Cálculo de MRP, análisis de transacciones SAP (\texttt{ME3M}, \texttt{MC.A}, \texttt{ME2N}), proyecciones de cobertura y expeditación real (\texttt{EXP REAL}).
+    \item \textbf{Categoría B (10 consultas: SERENA):} Planeación de simulacros en almacenes, directrices de seguridad operativa y generación de matrices anuales dinámicas.
+    \item \textbf{Categoría C (10 consultas: RM):} Consultas de stock de materias primas, estatus de órdenes de compra, especificaciones técnicas y normativas de recepción en almacén.
 \end{enumerate}
 
-Cada consulta fue evaluada de forma independiente por la asesoría empresarial y personal técnico del área mediante una rúbrica estructurada sobre tres dimensiones:
+Cada consulta fue evaluada por la asesoría empresarial y personal técnico del área mediante una rúbrica estructurada sobre tres dimensiones:
 \begin{enumerate}
     \item \textbf{Exactitud factual (ponderación 40\,\%):} La respuesta debe derivar exclusivamente de la documentación corporativa indexada en SharePoint y los extractos de SAP, sin alucinaciones ni afirmaciones contradictorias.
     \item \textbf{Pertinencia operativa y concisión (ponderación 35\,\%):} La información debe ser directamente aplicable a la consulta del usuario, sin rodeos innecesarios ni ambigüedades.
-    \item \textbf{Velocidad de respuesta (ponderación 25\,\%):} El tiempo total de procesamiento y despliegue debe ser estrictamente menor a 6 segundos.
+    \item \textbf{Velocidad de respuesta (ponderación 25\,\%):} El tiempo total de procesamiento y entrega debe ser considerablemente menor al requerido por el proceso manual equivalente.
 \end{enumerate}
+Al tratarse de evaluadores internos del área y de un banco de 10 consultas por agente, los resultados deben interpretarse como una validación operativa preliminar y no como una evaluación estadísticamente generalizable.
 
 \paragraph{Criterio de aceptación global y resultado obtenido.}
 El prototipo se definió como aprobado si obtenía una tasa de respuestas satisfactorias ($\ge 80$ puntos en la rúbrica) de al menos el 85\,\% (26 de las 30 consultas evaluadas). Adicionalmente, ante consultas fuera de dominio o con nivel de confianza menor al 70\,\%, el agente debía declarar explícitamente su limitación e indicar el contacto del comprador humano responsable (\emph{fallback}), penalizándose como fallo cualquier intento de adivinar información crítica.
 
-\textbf{Reporte formal de resultados contra el criterio de aceptación:} Tras la aplicación experimental de la rúbrica sobre las 30 consultas (evaluación global de los tres agentes), 26 de las 30 consultas (86.7\,\%) superaron el umbral aprobatorio ($\ge 80$ puntos) al primer intento, in errores en las 50 pruebas realizadas. Por categorías (agentes), el desempeño inicial fue:
+\textbf{Reporte formal de resultados contra el criterio de aceptación:} Tras la aplicación experimental de la rúbrica sobre las 30 consultas (evaluación global de los tres agentes), 26 de las 30 consultas (86.7\,\%) superaron el umbral aprobatorio ($\ge 80$ puntos) al primer intento. Por categorías (agentes), el desempeño inicial fue:
 \begin{itemize}
-    \item \emph{Categoría A (HERMENEGILDO - MRP):} 9/10 consultas aprobadas (promedio: 88.5 puntos).
-    \item \emph{Categoría B (SERENA - Simulacros):} 8/10 consultas aprobadas (promedio: 84.0 puntos).
-    \item \emph{Categoría C (RM - Materias Primas):} 9/10 consultas aprobadas (promedio: 87.0 puntos).
+    \item \emph{Categoría A (HERMENEGILDO: MRP):} 9/10 consultas aprobadas (promedio: 88.5 puntos).
+    \item \emph{Categoría B (SERENA: simulacros):} 8/10 consultas aprobadas (promedio: 84.0 puntos).
+    \item \emph{Categoría C (RM: materias primas):} 9/10 consultas aprobadas (promedio: 87.0 puntos).
 \end{itemize}
-En las 4 consultas restantes donde se obtuvieron puntajes iniciales entre 72 y 78 puntos (debido a la omisión de algún elemento de visualización secundario o exceso de detalle textual), se aplicó una segunda solicitud asistida de refinamiento (\emph{re-prompting}), alcanzando el 100\,\% de completitud y pertinencia técnica aprobada por los usuarios finales.
+En las 4 consultas restantes, donde se obtuvieron puntajes iniciales entre 72 y 78 puntos (debido a la omisión de algún elemento de visualización secundario o exceso de detalle textual), se aplicó una segunda solicitud asistida de refinamiento (\emph{re-prompting}), con lo que se alcanzó el 100\,\% de completitud y pertinencia técnica aprobada por los usuarios finales. Este resultado posterior al refinamiento no forma parte de la tasa de aprobación al primer intento (86.7\,\%) con la que se evalúa el criterio de aceptación.

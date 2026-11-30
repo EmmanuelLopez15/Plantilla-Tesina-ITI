@@ -52,43 +52,11 @@ El pipeline analítico de una solución de BI se estructura en tres etapas secue
 \end{enumerate}
 
 Para la supervisión operativa del área de compras se diseñan tableros de control interactivos (\emph{dashboards}), los cuales consolidan en interfaces ergonómicas vistas sintetizadas de la operación \cite{microsoft2025pbiDashboards}. En proyectos como RM-Inventory, donde coexisten análisis de materias primas con el seguimiento de órdenes de compra abiertas, la navegación dinámica resulta indispensable. El empleo de marcadores (\emph{bookmarks}) y selectores de botones permite alternar entre vistas analíticas complejas manteniendo los filtros contextuales aplicados, evitando la duplicidad innecesaria de páginas e informes \cite{microsoft2025pbiMarcadores, microsoft2025pbiBookmarks}.
-
 \subsection{Gestión documental e integración de sistemas empresariales}
 
-La teoría de la gestión documental se fundamenta en el ciclo de vida de los
-documentos, que comprende su generación, validación, indexación, archivo y
-disposición final \cite{iso15489}. La norma ISO 15489 establece que la gestión
-de documentos implica un conjunto de actividades coordinadas para controlar su
-creación, recepción, mantenimiento, uso y disposición, con el objetivo de
-garantizar su autenticidad, fiabilidad, integridad y disponibilidad
-\cite{iso15489}. En el ámbito corporativo, la literatura sobre gestión de
-procesos de negocio (BPM) señala que las estructuras manuales de carpetas
-compartidas incrementan el riesgo de dispersión documental, duplicidad e
-inconsistencias de nomenclatura, lo que dificulta la atención ágil de auditorías
-y requerimientos fiscales \cite{harmon2019bpm}. Frente a esta debilidad, la
-teoría propone que la gestión documental sustentada en metadatos y bibliotecas
-estructuradas permite clasificar y recuperar expedientes mediante propiedades
-normalizadas, habilitando flujos de validación automática y permisos de acceso
-granulares \cite{iso15489}.
+La gestión documental corporativa abarca la planeación y el control de los documentos a lo largo de su ciclo de vida, desde su creación y almacenamiento hasta su consulta y conservación, e implica definir cómo se organizan, clasifican y protegen \cite{microsoft2025sharepointDoc}. En este contexto, el uso de bibliotecas estructuradas con metadatos permite clasificar y recuperar expedientes mediante propiedades normalizadas, y los permisos de acceso permiten controlar quién consulta o modifica cada documento \cite{microsoft2025sharepointDoc}. Cuando, en cambio, la documentación de contratistas y proveedores se organiza manualmente en carpetas compartidas, aumenta el riesgo de duplicidad y de inconsistencias de nomenclatura, lo que dificulta atender auditorías; este es el escenario del área de compras descrito en la Sección~\ref{sec:antecedentes-problema}.
 
-Por otra parte, la teoría de la integración de aplicaciones empresariales (EAI)
-aborda el problema de la comunicación entre sistemas heterogéneos
-\cite{themistocleous2004eai}. Los sistemas de planificación de recursos
-empresariales (ERP) gestionan de forma unificada las finanzas, compras,
-almacenes y producción sobre una base de datos centralizada \cite{ibm2024erp}.
-Sin embargo, en empresas industriales de gran envergadura coexisten instancias
-de ERP consolidadas con plataformas satélite especializadas, y la falta de
-interfaces nativas entre ellas origina silos de información y discrepancias de
-formato \cite{themistocleous2004eai, ibm2024erpIntegracion}.
-
-Para superar estas limitaciones sin incurrir en modificaciones invasivas sobre el
-ERP corporativo, el presente proyecto adopta un patrón de integración a nivel de
-datos: se extraen las relaciones de contratistas y proveedores de las plataformas
-de origen, se normalizan los identificadores fiscales y se aplican algoritmos de
-cotejo matricial, registrando de forma transparente las excepciones y
-discrepancias para su solventación previa a las auditorías del IMSS y revisiones
-periódicas.
-
+Por otra parte, la integración de aplicaciones empresariales (EAI) aborda el problema de la comunicación entre sistemas heterogéneos \cite{themistocleous2004eai}. Los sistemas de planificación de recursos empresariales (ERP) gestionan de forma unificada áreas como finanzas, compras, almacenes y producción sobre una base de datos centralizada \cite{ibm2024erp}. Sin embargo, cuando conviven un ERP y otras plataformas especializadas, la falta de interfaces entre ellas puede generar silos de información y discrepancias de formato \cite{themistocleous2004eai, ibm2024erpIntegracion}. Para no modificar el ERP corporativo, el presente proyecto adopta un enfoque de integración a nivel de datos: se extraen las relaciones de contratistas y proveedores de las plataformas de origen, se normalizan los identificadores fiscales y se aplican algoritmos de cotejo matricial, registrando las excepciones y discrepancias para su solución previa a las auditorías del IMSS y revisiones periódicas.
 \subsection{Agentes de inteligencia artificial y modelos conversacionales en la empresa}
 
 Un agente de inteligencia artificial es un sistema de software dotado de capacidades de procesamiento de lenguaje natural (NLP) y razonamiento lógico, diseñado para comprender preguntas expresadas en lenguaje cotidiano, recuperar información contextual relevante y generar respuestas precisas o accionar flujos operativos \cite{davenport2018ai, guida2023ai}.
@@ -96,3 +64,6 @@ Un agente de inteligencia artificial es un sistema de software dotado de capacid
 En el contexto corporativo, el despliegue de modelos de lenguaje masivos (LLMs) presenta dos riesgos principales si se implementa sin salvaguardas: la generación de información ficticia (\emph{alucinaciones}) y la filtración de datos sensibles a usuarios no autorizados. Para mitigar estos riesgos, la arquitectura de vanguardia adoptada en la industria es la Generación Aumentada por Recuperación (RAG, por sus siglas en inglés) \cite{lewis2020rag}. En un esquema RAG, cuando un usuario formula una consulta, el sistema no confía exclusivamente en el conocimiento estático del modelo lingüístico; en su lugar, indexa y busca semánticamente fragmentos relevantes dentro de una base documental corporativa autorizada (repositorios de SharePoint del área de compras e información extraída de SAP) e inyecta esos fragmentos como contexto estricto para que el modelo redacte la respuesta final \cite{microsoft2026knowledgeSources}.
 
 Plataformas conversacionales corporativas como Microsoft 365 Copilot implementan esta arquitectura integrando gobernanza empresarial: el agente responde únicamente a partir de las fuentes indexadas y respeta de forma estricta los permisos de seguridad y el control de acceso basado en roles (RBAC) de Microsoft Entra ID (antes Azure Active Directory), garantizando que un usuario solo acceda a las políticas, catálogos o directrices que le corresponden según su perfil \cite{microsoft2026copilotStudioOverview, microsoft2026agentFlows}. Asimismo, estas herramientas permiten desencadenar flujos de Power Automate para ejecutar acciones automatizadas en respuesta a comandos conversacionales.
+
+
+\subsection{Temas tentativos del marco teórico} % audit:req=temas_marco_teorico 
